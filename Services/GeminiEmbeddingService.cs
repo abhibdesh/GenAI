@@ -22,7 +22,7 @@ public class GeminiEmbeddingService : IEmbeddingService
         try {
 
             var url =
-     $"https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent?key{_apiKey}";
+     $"https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent?key={_apiKey}";
             var body = new
             {
                 content = new

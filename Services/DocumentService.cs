@@ -10,10 +10,13 @@ namespace GenAI.Services
         private IMongoCollection<DocumentChunk> _chunks;
         private readonly IPdfTextExtractor _pdfTextExtractor;
         private readonly ITextChunkingService _textChunkingService;
+        private readonly IEmbeddingService _embeddingService;
         public DocumentService(
     IMongoDbService mongoDbService,
     IPdfTextExtractor pdfTextExtractor,
-    ITextChunkingService textChunkingService)
+    ITextChunkingService textChunkingService,
+    IEmbeddingService embeddingService
+    )
         {
             _documents = mongoDbService
                 .Database
@@ -25,6 +28,9 @@ namespace GenAI.Services
 
             _pdfTextExtractor = pdfTextExtractor;
             _textChunkingService = textChunkingService;
+            _embeddingService = embeddingService;
+
+
         }
 
         public async Task UploadAsync(IFormFile file)
@@ -49,21 +55,31 @@ namespace GenAI.Services
                 FileName = file.FileName,
                 FilePath = filePath,
                 UploadedAt = DateTime.UtcNow,
-                ExtractedText = extractedText
+                ExtractedText = extractedText,
+                
+                
             };
 
             await _documents.InsertOneAsync(document);
 
             var chunks = _textChunkingService.Chunk(extractedText);
 
-            var chunkDocuments = chunks
-                .Select((chunk, index) => new DocumentChunk
+
+            var chunkDocuments = new List<DocumentChunk>();
+
+
+            foreach (var (chunk, index) in chunks.Select((c, i) => (c, i)))
+            {
+                var embedding = await _embeddingService.GenerateEmbeddingAsync(chunk);
+
+                chunkDocuments.Add(new DocumentChunk
                 {
                     DocumentId = document.Id,
                     Content = chunk,
-                    ChunkIndex = index
-                })
-                .ToList();
+                    ChunkIndex = index,
+                    Embedding = embedding
+                });
+            }
 
             await _chunks.InsertManyAsync(chunkDocuments);
 
