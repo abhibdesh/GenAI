@@ -7,6 +7,7 @@ using System.Text;
 public class GeminiEmbeddingService : IEmbeddingService
 {
     private readonly string _apiKey;
+    private readonly string _generateEmbeddings;
     private readonly HttpClient _httpClient;
 
     public GeminiEmbeddingService(
@@ -14,6 +15,7 @@ public class GeminiEmbeddingService : IEmbeddingService
         HttpClient httpClient)
     {
         _apiKey = settings.Value.ApiKey;
+        _generateEmbeddings = settings.Value.GenerateEmbeddings;
         _httpClient = httpClient;
     }
 
@@ -22,7 +24,7 @@ public class GeminiEmbeddingService : IEmbeddingService
         try {
 
             var url =
-     $"https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent?key={_apiKey}";
+     $"{_generateEmbeddings}={_apiKey}";
             var body = new
             {
                 content = new

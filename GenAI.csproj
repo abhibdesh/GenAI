@@ -19,10 +19,4 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.7" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="DTOs\" />
-    <Folder Include="BackgroundJobs\" />
-    <Folder Include="Extensions\" />
-  </ItemGroup>
-
 </Project>

@@ -21,6 +21,8 @@ builder.Services.AddScoped<IDocumentService, DocumentService>();
 builder.Services.AddScoped<IPdfTextExtractor, PdfTextExtractor>();
 builder.Services.AddScoped<ITextChunkingService, TextChunkingService>();
 builder.Services.AddHttpClient<IEmbeddingService, GeminiEmbeddingService>();
+builder.Services.AddScoped<IChatService, ChatService>();
+builder.Services.AddScoped<ISearchService, RetrievalService>();
 
 var app = builder.Build();
 
